@@ -7,6 +7,7 @@ import { RegisterPage } from '@/features/auth/pages/RegisterPage';
 import { VerifyEmailPage } from '@/features/auth/pages/VerifyEmailPage';
 import { TransactionDetailPage } from '@/features/transactions/pages/TransactionDetailPage';
 import { TransactionsPage } from '@/features/transactions/pages/TransactionsPage';
+import { SendMoneyPage } from '@/features/transfers/pages/SendMoneyPage';
 import { DashboardPage } from '@/features/wallet/pages/DashboardPage';
 import { ComponentsPreview } from '@/features/dev/ComponentsPreview';
 import { PlaceholderPage } from './placeholders';
@@ -21,7 +22,7 @@ export function AppRouter(): React.JSX.Element {
 
       <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
         <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/send" element={<PlaceholderPage title="Send money" hint="Transfers land in Section 5." />} />
+        <Route path="/send" element={<SendMoneyPage />} />
         <Route path="/fund" element={<PlaceholderPage title="Fund wallet" hint="Top-up lands in Section 6." />} />
         <Route path="/transactions" element={<TransactionsPage />}>
           <Route path=":id" element={<TransactionDetailPage />} />

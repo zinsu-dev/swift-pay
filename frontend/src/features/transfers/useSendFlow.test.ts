@@ -121,19 +121,20 @@ describe('idempotency key reuse / regeneration', () => {
 });
 
 describe('PIN failure handling', () => {
-  it('stays on the PIN step, clears the PIN, and locks out after 3 attempts', () => {
+  it('routes INVALID_PIN back to the PIN step, clears the PIN, locks out after 3 attempts', () => {
+    const goPin = (state: SendFlowState): SendFlowState =>
+      sendFlowReducer(state, { type: 'SUBMIT_ERROR', error: { code: 'INVALID_PIN', message: 'Wrong PIN' } });
+
     let state = fresh();
     state = sendFlowReducer(state, { type: 'PIN_CHANGE', pin: '0000' });
-    const err = { code: 'INVALID_PIN', message: 'Wrong PIN' };
-
-    state = sendFlowReducer(state, { type: 'PIN_FAILED', error: err });
+    state = goPin(state);
     expect(state.step).toBe('pin');
     expect(state.pin).toBe('');
     expect(state.pinAttempts).toBe(1);
     expect(state.pinLockedUntil).toBeNull();
 
-    state = sendFlowReducer(state, { type: 'PIN_FAILED', error: err });
-    state = sendFlowReducer(state, { type: 'PIN_FAILED', error: err });
+    state = goPin(state);
+    state = goPin(state);
     expect(state.pinAttempts).toBe(3);
     expect(state.pinLockedUntil).not.toBeNull();
     expect((state.pinLockedUntil as number) > Date.now()).toBe(true);

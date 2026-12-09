@@ -33,7 +33,6 @@ export type SendFlowAction =
   | { type: 'SUBMIT_SUCCESS'; result: Transaction }
   | { type: 'SUBMIT_ERROR'; error: ApiError }
   | { type: 'PIN_CHANGE'; pin: string }
-  | { type: 'PIN_FAILED'; error: ApiError }
   | { type: 'RESET' };
 
 /** Key factory is injectable so tests stay deterministic. */
@@ -111,16 +110,6 @@ export function sendFlowReducer(state: SendFlowState, action: SendFlowAction): S
     }
     case 'PIN_CHANGE':
       return { ...state, pin: action.pin };
-    case 'PIN_FAILED': {
-      const attempts = state.pinAttempts + 1;
-      return {
-        ...state,
-        error: action.error,
-        pin: '',
-        pinAttempts: attempts,
-        pinLockedUntil: attempts >= PIN_MAX_ATTEMPTS ? Date.now() + PIN_LOCKOUT_MS : state.pinLockedUntil,
-      };
-    }
     case 'RESET':
       return createInitialSendState();
     default:
@@ -140,7 +129,6 @@ export interface SendFlow {
   succeed: (result: Transaction) => void;
   fail: (error: ApiError) => void;
   setPin: (pin: string) => void;
-  failPin: (error: ApiError) => void;
   reset: () => void;
 }
 
@@ -163,7 +151,6 @@ export function useSendFlow(): SendFlow {
     succeed: (result) => dispatch({ type: 'SUBMIT_SUCCESS', result }),
     fail: (error) => dispatch({ type: 'SUBMIT_ERROR', error }),
     setPin: (pin) => dispatch({ type: 'PIN_CHANGE', pin }),
-    failPin: (error) => dispatch({ type: 'PIN_FAILED', error }),
     reset: () => dispatch({ type: 'RESET' }),
   };
 }
