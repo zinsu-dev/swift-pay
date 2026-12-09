@@ -27,6 +27,9 @@ function currentScenario(): WalletMockScenario {
 
 const MOCK_WALLET: Wallet = { id: 'w-demo', currency: 'NGN', balance: 24575000 };
 
+/** Shared with the transfers mock so client previews and server checks agree. */
+export const MOCK_BALANCE_KOBO: number = MOCK_WALLET.balance;
+
 const MOCK_TRANSACTIONS: Transaction[] = [
   {
     id: 't1',

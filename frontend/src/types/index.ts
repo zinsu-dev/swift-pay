@@ -13,4 +13,6 @@ export type {
   VerifyEmailResponse,
 } from './auth';
 export type { SpendingPoint, SpendingRange, Transaction, TransactionDirection, TransactionStatus, TransactionType } from './transaction';
+export type { Recipient, TransferErrorCode, TransferRequest, TransferResult } from './transfer';
+export { TRANSFER_ERROR_CODES } from './transfer';
 export type { Wallet } from './wallet';
