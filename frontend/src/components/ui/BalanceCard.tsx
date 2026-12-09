@@ -1,0 +1,59 @@
+import { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { formatNaira } from '@/lib/money';
+
+export interface BalanceCardProps {
+  /** Integer kobo — displayed only via formatNaira. */
+  kobo: number;
+  accountName?: string;
+  accountNumber?: string;
+  loading?: boolean;
+}
+
+/**
+ * BalanceCard — hero wallet card with hide/show toggle (shoulder privacy).
+ * @example <BalanceCard kobo={24575000} accountNumber="0123456789" />
+ */
+export function BalanceCard({
+  kobo,
+  accountName = 'Adaeze Okafor',
+  accountNumber = '0123456789',
+  loading = false,
+}: BalanceCardProps): React.JSX.Element {
+  const [visible, setVisible] = useState(true);
+
+  return (
+    <section
+      aria-label="Wallet balance"
+      className="relative overflow-hidden rounded-xl bg-brand p-5 text-brand-foreground"
+    >
+      <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-brand-foreground/10" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-10 size-48 rounded-full bg-brand-foreground/5" />
+
+      <div className="relative flex items-start justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium opacity-80">Total balance</p>
+          {loading ? (
+            <div aria-label="Loading balance" className="mt-2 h-9 w-40 animate-pulse rounded-md bg-brand-foreground/20" />
+          ) : (
+            <p data-testid="balance-amount" className="money mt-1 text-3xl font-extrabold tracking-tight" aria-live="polite">
+              {visible ? formatNaira(kobo) : '₦ ••••••'}
+            </p>
+          )}
+          <p className="mt-1 text-sm opacity-80">
+            {accountName} • {visible ? accountNumber : '••••••••••'}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setVisible((v) => !v)}
+          aria-pressed={visible}
+          aria-label={visible ? 'Hide balance' : 'Show balance'}
+          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-brand-foreground/15 hover:bg-brand-foreground/25"
+        >
+          {visible ? <EyeOff aria-hidden size={20} /> : <Eye aria-hidden size={20} />}
+        </button>
+      </div>
+    </section>
+  );
+}
