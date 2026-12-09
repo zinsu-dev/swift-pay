@@ -17,7 +17,7 @@ export interface SendAmountValues {
  * Amount schema bound to the live balance (null balance skips the max
  * check; the server still enforces it). Empty input fails as "required".
  */
-export function createSendAmountSchema(balanceKobo: number | null): z.ZodType<{ amountKobo: number; narration: string }> {
+export function createSendAmountSchema(balanceKobo: number | null) {
   const amountNumber =
     balanceKobo === null
       ? z
@@ -37,3 +37,6 @@ export function createSendAmountSchema(balanceKobo: number | null): z.ZodType<{ 
     narration: narrationSchema,
   });
 }
+
+/** Validated (post-Zod) amount form output — amount is a real integer. */
+export type ValidatedSendAmount = z.output<ReturnType<typeof createSendAmountSchema>>;

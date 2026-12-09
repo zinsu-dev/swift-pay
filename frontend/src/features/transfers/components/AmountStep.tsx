@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, ErrorState, Input, MoneyInput, Skeleton } from '@/components/ui';
 import { maxSendable, previewTransferFee } from '@/lib/fees';
@@ -39,7 +39,9 @@ export function AmountStep({
     setValue,
     formState: { errors },
   } = useForm<SendAmountValues>({
-    resolver: zodResolver(schema),
+    // The schema accepts unknown input and outputs a validated integer;
+    // the cast bridges RHF's nullable field type to the schema output.
+    resolver: zodResolver(schema) as Resolver<SendAmountValues>,
     defaultValues: { amountKobo: initialAmount, narration: initialNarration },
   });
 

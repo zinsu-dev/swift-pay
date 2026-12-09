@@ -1,6 +1,5 @@
 import axios from 'axios';
 import { http, toApiError } from './http';
-import type { ApiError } from '@/types';
 import type { Recipient, TransferRequest, TransferResult } from '@/types';
 
 function isTransferResult(value: unknown): value is TransferResult {
