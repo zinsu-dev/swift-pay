@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/* Class-based dark mode: <html class="dark"> toggles it. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * SwiftPay design tokens — Section 1.
+ * Brand: deep green #0b7a4b. Font: Plus Jakarta Sans.
+ * Only these tokens may be used in components (no hardcoded colors).
+ */
+:root {
+  --background: #f6f8f7;
+  --surface: #ffffff;
+  --border: #e2e8e5;
+
+  --text: #101613;
+  --text-secondary: #42514a;
+  --text-muted: #7d8b83;
+
+  --brand: #0b7a4b;
+  --brand-hover: #095c39;
+  --brand-foreground: #ffffff;
+  --brand-soft: #dff0e6;
+
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #dc2626;
+  --info: #0284c7;
+
+  --radius: 10px;
+}
+
+.dark {
+  --background: #0c1210;
+  --surface: #141b18;
+  --border: #243129;
+
+  --text: #f2f5f3;
+  --text-secondary: #b9c6bf;
+  --text-muted: #8a978f;
+
+  --brand: #4cc38a;
+  --brand-hover: #63d09b;
+  --brand-foreground: #06281a;
+  --brand-soft: #123626;
+
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --info: #38bdf8;
+}
+
+/* Map tokens to Tailwind utilities (bg-background, text-text-secondary, …). */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+
+  --radius-sm: 6px;
+  --radius-md: var(--radius);
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-text font-sans antialiased;
+  }
+
+  /* Visible keyboard focus ring on everything interactive (WCAG 2.4.7). */
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  /* Tabular lining numerals for every money figure. */
+  .money {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+  }
+}
+
+/* Honor users who prefer less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
