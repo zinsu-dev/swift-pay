@@ -16,6 +16,8 @@ export interface Transaction {
   fee: number;
   counterpartyName?: string;
   narration?: string;
+  /** Present when status is "failed". Shown on the receipt. */
+  failureReason?: string;
   /** ISO 8601 string. */
   createdAt: string;
 }

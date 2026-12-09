@@ -16,11 +16,26 @@ export interface DataColumn<T> {
   hideOnMobile?: boolean;
 }
 
+export interface DataTablePagination {
+  /** Zero-based current page. */
+  page: number;
+  pageCount: number;
+  onPageChange: (page: number) => void;
+  /** e.g. "Showing 11-20 of 43". */
+  totalLabel: string;
+}
+
 export interface DataTableProps<T> {
   columns: Array<DataColumn<T>>;
   rows: T[];
   getRowId: (row: T) => string;
   loading?: boolean;
+  /** Subtle "updating" indicator shown instead of a skeleton flash. */
+  fetching?: boolean;
+  /** Row click handler — rows become focusable with Enter/Space support. */
+  onRowClick?: (row: T) => void;
+  /** External (server-driven) pagination. Omit for the internal pager. */
+  pagination?: DataTablePagination;
   emptyTitle?: string;
   emptyHint?: string;
   pageSize?: number;
@@ -40,16 +55,19 @@ export function DataTable<T>({
   rows,
   getRowId,
   loading = false,
+  fetching = false,
+  onRowClick,
+  pagination,
   emptyTitle = 'Nothing here yet',
   emptyHint = 'Try adjusting your search or filters.',
   pageSize = 8,
 }: DataTableProps<T>): React.JSX.Element {
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<SortDir>('asc');
-  const [page, setPage] = useState(0);
+  const [internalPage, setInternalPage] = useState(0);
 
   useEffect(() => {
-    setPage(0);
+    setInternalPage(0);
   }, [rows, pageSize]);
 
   const sorted = useMemo(() => {
@@ -65,8 +83,16 @@ export function DataTable<T>({
   }, [rows, columns, sortKey, sortDir]);
 
   const pageCount = Math.max(1, Math.ceil(sorted.length / pageSize));
-  const safePage = Math.min(page, pageCount - 1);
-  const pageRows = sorted.slice(safePage * pageSize, safePage * pageSize + pageSize);
+  const safeInternalPage = Math.min(internalPage, pageCount - 1);
+  const visibleRows = pagination ? sorted : sorted.slice(safeInternalPage * pageSize, safeInternalPage * pageSize + pageSize);
+
+  const handleRowKeyDown = (row: T, event: React.KeyboardEvent): void => {
+    if (!onRowClick) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onRowClick(row);
+    }
+  };
 
   const toggleSort = (column: DataColumn<T>): void => {
     if (!column.sortable || !column.sortValue) return;
@@ -94,6 +120,12 @@ export function DataTable<T>({
 
   return (
     <div>
+      {fetching && !loading && (
+        <div role="status" aria-label="Updating results" className="mb-2 flex items-center gap-2 text-xs font-medium text-text-secondary">
+          <span aria-hidden className="size-3 animate-spin rounded-full border-2 border-border border-t-brand" />
+          Updating…
+        </div>
+      )}
       {/* Desktop table */}
       <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
         <table className="w-full bg-surface text-left text-sm">
@@ -132,8 +164,15 @@ export function DataTable<T>({
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {pageRows.map((row) => (
-              <tr key={getRowId(row)} className="hover:bg-brand-soft/50">
+            {visibleRows.map((row) => (
+              <tr
+                key={getRowId(row)}
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                onKeyDown={onRowClick ? (event) => handleRowKeyDown(row, event) : undefined}
+                tabIndex={onRowClick ? 0 : undefined}
+                aria-label={onRowClick ? `View details for ${getRowId(row)}` : undefined}
+                className={cn('hover:bg-brand-soft/50', onRowClick && 'cursor-pointer focus-visible:bg-brand-soft/50')}
+              >
                 {columns.map((column) => (
                   <td key={column.key} className="px-4 py-3 text-text">
                     {column.render(row)}
@@ -147,7 +186,7 @@ export function DataTable<T>({
 
       {/* Mobile card layout */}
       <div className="space-y-2 md:hidden">
-        {pageRows.map((row) => (
+        {visibleRows.map((row) => (
           <div key={getRowId(row)} className="rounded-xl border border-border bg-surface p-4">
             {columns
               .filter((c) => !c.hideOnMobile)
@@ -161,14 +200,21 @@ export function DataTable<T>({
         ))}
       </div>
 
-      <div className={cn(pageCount <= 1 && 'hidden')}>
+      {pagination ? (
         <div className="mt-4 flex flex-col items-center gap-2">
-          <p className="text-xs text-text-secondary">
-            Page {safePage + 1} of {pageCount} • {sorted.length} rows
-          </p>
-          <Pagination page={safePage} pageCount={pageCount} onChange={setPage} />
+          <p className="text-xs text-text-secondary">{pagination.totalLabel}</p>
+          <Pagination page={pagination.page} pageCount={pagination.pageCount} onChange={pagination.onPageChange} />
         </div>
-      </div>
+      ) : (
+        <div className={cn(pageCount <= 1 && 'hidden')}>
+          <div className="mt-4 flex flex-col items-center gap-2">
+            <p className="text-xs text-text-secondary">
+              Page {safeInternalPage + 1} of {pageCount} • {sorted.length} rows
+            </p>
+            <Pagination page={safeInternalPage} pageCount={pageCount} onChange={setInternalPage} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

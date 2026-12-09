@@ -8,7 +8,7 @@ export type { ButtonProps, ButtonSize, ButtonVariant } from './Button';
 export { ConfirmDialog } from './ConfirmDialog';
 export type { ConfirmDialogProps } from './ConfirmDialog';
 export { DataTable } from './DataTable';
-export type { DataColumn, DataTableProps } from './DataTable';
+export type { DataColumn, DataTablePagination, DataTableProps } from './DataTable';
 export { Drawer } from './Drawer';
 export type { DrawerProps } from './Drawer';
 export { EmptyState } from './EmptyState';

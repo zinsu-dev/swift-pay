@@ -100,6 +100,13 @@
   }
 }
 
+/* Receipt printing: only the receipt prints — chrome stays on screen. */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
 /* Honor users who prefer less motion. */
 @media (prefers-reduced-motion: reduce) {
   *,

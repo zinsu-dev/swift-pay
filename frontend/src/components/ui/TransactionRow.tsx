@@ -1,5 +1,5 @@
-import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import { formatNaira } from '@/lib/money';
+import { getTransactionMeta } from '@/features/transactions/transactionMeta';
 import { cn } from '@/lib/cn';
 
 export type TransactionType = 'credit' | 'debit';
@@ -12,12 +12,15 @@ export interface TransactionRowProps {
   amountKobo: number;
   type: TransactionType;
   category?: string;
+  /** Wallet transaction type for consistent labels/icons. Defaults to transfer. */
+  txnType?: 'fund' | 'transfer' | 'withdrawal';
   onClick?: () => void;
 }
 
 /**
  * TransactionRow — credits show "+" in success, debits "−" in neutral.
  * Amount is integer kobo, rendered via formatNaira with .money numerals.
+ * Icon and sign come from the shared transactionMeta config.
  * @example <TransactionRow title="Transfer to Chiamaka" date="Today" amountKobo={2500000} type="debit" />
  */
 export function TransactionRow({
@@ -26,10 +29,13 @@ export function TransactionRow({
   amountKobo,
   type,
   category,
+  txnType = 'transfer',
   onClick,
 }: TransactionRowProps): React.JSX.Element {
   const isCredit = type === 'credit';
-  const sign = isCredit ? '+' : '−';
+  const meta = getTransactionMeta(txnType, type);
+  const sign = meta.sign;
+  const Icon = meta.icon;
 
   const content = (
     <>
@@ -40,7 +46,7 @@ export function TransactionRow({
           isCredit ? 'bg-success/10 text-success' : 'bg-brand-soft text-text-secondary',
         )}
       >
-        {isCredit ? <ArrowDownLeft size={20} /> : <ArrowUpRight size={20} />}
+        <Icon size={20} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold text-text">{title}</span>
