@@ -1,9 +1,9 @@
 import { getGreeting } from '@/lib/greeting';
 import { useAuth } from '@/features/auth/useAuth';
-import { QuickActions } from './QuickActions';
-import { RecentTransactions } from './RecentTransactions';
-import { SpendingChart } from './SpendingChart';
-import { WalletBalance } from './WalletBalance';
+import { QuickActions } from '../components/QuickActions';
+import { RecentTransactions } from '../components/RecentTransactions';
+import { SpendingChart } from '../components/SpendingChart';
+import { WalletBalance } from '../components/WalletBalance';
 
 /** Dashboard: greeting, balance, quick actions, recent activity, spending. */
 export function DashboardPage(): React.JSX.Element {
