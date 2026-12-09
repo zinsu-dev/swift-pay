@@ -98,6 +98,13 @@ http.interceptors.response.use(
   },
 );
 
+/** Type guard for values that already look like an ApiError. */
+function isApiError(value: unknown): value is ApiError {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as { code?: unknown; message?: unknown };
+  return typeof candidate.code === 'string' && typeof candidate.message === 'string';
+}
+
 /** Normalize any thrown value into an ApiError. */
 export function toApiError(error: unknown): ApiError {
   if (axios.isAxiosError<ApiError>(error)) {
@@ -113,6 +120,13 @@ export function toApiError(error: unknown): ApiError {
       return { code: 'NETWORK_ERROR', message: 'No internet connection. Check your network and try again.' };
     }
     return { code: 'REQUEST_FAILED', message: 'Something went wrong. Please try again.' };
+  }
+  if (isApiError(error)) {
+    return {
+      code: error.code === '' ? 'REQUEST_FAILED' : error.code,
+      message: error.message,
+      ...(error.fieldErrors ? { fieldErrors: error.fieldErrors } : {}),
+    };
   }
   if (error instanceof Error && error.message !== '') return { code: 'UNKNOWN', message: error.message };
   return { code: 'UNKNOWN', message: 'Something went wrong. Please try again.' };

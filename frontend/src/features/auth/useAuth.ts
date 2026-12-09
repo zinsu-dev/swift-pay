@@ -1,26 +1,21 @@
 import { useAuthStore } from './authStore';
+import type { AuthStatus, User } from '@/types/auth';
 
-/** Reactive auth snapshot: user, status, and role helpers. */
-export function useAuth(): {
-  user: ReturnType<typeof userSelector>;
-  status: ReturnType<typeof statusSelector>;
+export interface AuthSnapshot {
+  user: User | null;
+  status: AuthStatus;
   isAuthenticated: boolean;
   isAdmin: boolean;
-} {
-  const user = useAuthStore(userSelector);
-  const status = useAuthStore(statusSelector);
+}
+
+/** Reactive auth snapshot: user, status, and role helpers. */
+export function useAuth(): AuthSnapshot {
+  const user = useAuthStore((state) => state.user);
+  const status = useAuthStore((state) => state.status);
   return {
     user,
     status,
     isAuthenticated: status === 'authenticated',
     isAdmin: user?.role === 'admin',
   };
-}
-
-function userSelector(state: { user: import('@/types/auth').User | null }): import('@/types/auth').User | null {
-  return state.user;
-}
-
-function statusSelector(state: { status: import('@/types/auth').AuthStatus }): import('@/types/auth').AuthStatus {
-  return state.status;
 }

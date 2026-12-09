@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
-import { useAuth } from '@/features/auth/useAuth';
 import { Button } from '@/components/ui';
 
 /** 403 — signed in, but lacking the required role. */
@@ -36,19 +35,6 @@ export function NotFoundPage(): React.JSX.Element {
           </Button>
         </Link>
       </div>
-    </main>
-  );
-}
-
-/** Placeholder for the Section 4 wallet dashboard. */
-export function DashboardPlaceholder(): React.JSX.Element {
-  const { user } = useAuth();
-  return (
-    <main className="mx-auto w-full max-w-3xl bg-background p-4 md:p-6">
-      <h1 className="text-2xl font-extrabold text-text">Dashboard</h1>
-      <p className="mt-1 text-sm text-text-secondary">
-        Welcome{user ? `, ${user.name}` : ''}. The wallet overview lands here in Section 4.
-      </p>
     </main>
   );
 }

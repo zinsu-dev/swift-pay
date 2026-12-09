@@ -12,3 +12,5 @@ export type {
   UserStatus,
   VerifyEmailResponse,
 } from './auth';
+export type { SpendingPoint, SpendingRange, Transaction, TransactionDirection, TransactionStatus, TransactionType } from './transaction';
+export type { Wallet } from './wallet';

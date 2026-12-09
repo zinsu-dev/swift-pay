@@ -8,6 +8,10 @@ export interface BalanceCardProps {
   accountName?: string;
   accountNumber?: string;
   loading?: boolean;
+  /** Controlled visibility. Omit for uncontrolled (internal toggle state). */
+  visible?: boolean;
+  defaultVisible?: boolean;
+  onVisibilityChange?: (visible: boolean) => void;
 }
 
 /**
@@ -19,8 +23,18 @@ export function BalanceCard({
   accountName = 'Adaeze Okafor',
   accountNumber = '0123456789',
   loading = false,
+  visible: controlledVisible,
+  defaultVisible = true,
+  onVisibilityChange,
 }: BalanceCardProps): React.JSX.Element {
-  const [visible, setVisible] = useState(true);
+  const [internalVisible, setInternalVisible] = useState(defaultVisible);
+  const visible = controlledVisible ?? internalVisible;
+
+  const toggle = (): void => {
+    const next = !visible;
+    if (controlledVisible === undefined) setInternalVisible(next);
+    onVisibilityChange?.(next);
+  };
 
   return (
     <section
@@ -46,7 +60,7 @@ export function BalanceCard({
         </div>
         <button
           type="button"
-          onClick={() => setVisible((v) => !v)}
+          onClick={toggle}
           aria-pressed={visible}
           aria-label={visible ? 'Hide balance' : 'Show balance'}
           className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-brand-foreground/15 hover:bg-brand-foreground/25"
