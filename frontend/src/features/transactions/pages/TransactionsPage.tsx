@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { SlidersHorizontal } from 'lucide-react';
 import {
   Button,
   DataTable,
   Drawer,
-  EmptyState,
   ErrorState,
   Pagination,
   Skeleton,
@@ -21,7 +20,7 @@ import { useTransactions } from '../hooks';
 import { getTransactionMeta } from '../transactionMeta';
 import { TransactionFilterFields } from '../components/TransactionFilters';
 import { TransactionsEmptyState } from '../components/TransactionsEmptyState';
-import { countActiveFilters, useTransactionFilters, type FilterDraft } from '../useTransactionFilters';
+import { useTransactionFilters, type FilterDraft } from '../useTransactionFilters';
 import type { Transaction } from '@/types';
 
 const PAGE_SIZE = 10;
@@ -215,11 +214,6 @@ export function TransactionsPage(): React.JSX.Element {
           </div>
         </>
       )}
-
-      {/* Mobile "view all" parity link for screen-reader context */}
-      <p className="sr-only">
-        <Link to="/transactions">All transactions</Link> — {countActiveFilters(filters)} filters active.
-      </p>
 
       <Drawer
         open={filtersOpen}

@@ -5,6 +5,8 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { RegisterPage } from '@/features/auth/pages/RegisterPage';
 import { VerifyEmailPage } from '@/features/auth/pages/VerifyEmailPage';
+import { TransactionDetailPage } from '@/features/transactions/pages/TransactionDetailPage';
+import { TransactionsPage } from '@/features/transactions/pages/TransactionsPage';
 import { DashboardPage } from '@/features/wallet/pages/DashboardPage';
 import { ComponentsPreview } from '@/features/dev/ComponentsPreview';
 import { PlaceholderPage } from './placeholders';
@@ -21,7 +23,9 @@ export function AppRouter(): React.JSX.Element {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/send" element={<PlaceholderPage title="Send money" hint="Transfers land in Section 5." />} />
         <Route path="/fund" element={<PlaceholderPage title="Fund wallet" hint="Top-up lands in Section 6." />} />
-        <Route path="/transactions" element={<PlaceholderPage title="Transactions" hint="Full history lands in Section 5." />} />
+        <Route path="/transactions" element={<TransactionsPage />}>
+          <Route path=":id" element={<TransactionDetailPage />} />
+        </Route>
         <Route path="/settings" element={<PlaceholderPage title="Settings" hint="Profile and preferences land in a later section." />} />
         <Route path="/admin" element={<RequireRole role="admin"><AdminPlaceholder /></RequireRole>} />
       </Route>
