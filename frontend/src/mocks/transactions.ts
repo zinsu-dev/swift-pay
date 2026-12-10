@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw';
+import { getFundingDetail } from './funding';
 import type { Transaction, TransactionDirection, TransactionStatus, TransactionType } from '@/types';
 
 /**
@@ -75,6 +76,14 @@ function buildTransactions(): Transaction[] {
 const MOCK_TRANSACTIONS = buildTransactions();
 const pollCounts = new Map<string, number>();
 
+/**
+ * Prepend a created transaction (transfers/funding) so the shared list
+ * and detail routes reflect it. Newest first, matching list ordering.
+ */
+export function recordTransaction(txn: Transaction): void {
+  MOCK_TRANSACTIONS.unshift(txn);
+}
+
 function notFound(): Response {
   return HttpResponse.json({ code: 'NOT_FOUND', message: "We couldn't find that transaction." }, { status: 404 });
 }
@@ -117,6 +126,15 @@ export const transactionHandlers = [
 
   http.get('*/wallet/transactions/:id', ({ params }) => {
     const id = String(params.id);
+    // Funding records (FND-*) are resolved from the funding store so the
+    // callback polling flow works against the same route.
+    const funding = getFundingDetail(id);
+    if (funding) {
+      if ('error' in funding) {
+        return funding.error === 'server-error' ? serverError() : notFound();
+      }
+      return HttpResponse.json(funding.transaction);
+    }
     const found = MOCK_TRANSACTIONS.find((txn) => txn.id === id || txn.reference.toLowerCase() === id.toLowerCase());
     if (!found) return notFound();
     if (currentScenario() === 'error') return serverError();

@@ -1,5 +1,6 @@
 import { delay, http, HttpResponse } from 'msw';
-import { MOCK_BALANCE_KOBO } from './wallet';
+import { applyWalletDelta, MOCK_BALANCE_KOBO } from './wallet';
+import { recordTransaction } from './transactions';
 import { MIN_TRANSFER_KOBO, previewTransferFee, SINGLE_TXN_LIMIT_KOBO } from '@/lib/fees';
 import type { Recipient, Transaction, TransferRequest, TransferResult } from '@/types';
 
@@ -110,6 +111,18 @@ function asTransferRequest(body: unknown): TransferRequest | null {
   };
 }
 
+/** E2E hook (dev mocks only): counts transfer POSTs so tests can assert single-submission. */
+function countTransferPost(): void {
+  try {
+    if (typeof window !== 'undefined') {
+      const w = window as unknown as { __mswTransferPosts?: number };
+      w.__mswTransferPosts = (w.__mswTransferPosts ?? 0) + 1;
+    }
+  } catch {
+    // Non-browser context — counting unavailable, behaviour unaffected.
+  }
+}
+
 export const transferHandlers = [
   http.get('*/recipients', ({ request }) => {
     const url = new URL(request.url);
@@ -135,6 +148,7 @@ export const transferHandlers = [
   }),
 
   http.post('*/transfers', async ({ request }) => {
+    countTransferPost();
     const key = request.headers.get('Idempotency-Key');
     if (!key) {
       return HttpResponse.json({ code: 'MISSING_IDEMPOTENCY_KEY', message: 'An idempotency key is required.' }, { status: 400 });
@@ -209,6 +223,10 @@ export const transferHandlers = [
       ...(payload.narration ? { narration: payload.narration } : {}),
       createdAt: new Date().toISOString(),
     };
+    // Settle the mock ledger once per idempotency key: replaying the same
+    // key returns the stored result above without touching the balance again.
+    applyWalletDelta(-(payload.amount + fee));
+    recordTransaction(result);
     idempotencyStore.set(key, { status: 201, body: result, payloadKey: payloadKeyOf(payload) });
     return HttpResponse.json(result, { status: 201 });
   }),

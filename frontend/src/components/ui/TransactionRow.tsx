@@ -66,11 +66,14 @@ export function TransactionRow({
   );
 
   if (onClick) {
+    // Accessible name contains every piece of visible text (WCAG 2.5.3
+    // Label in Name): title, category, signed amount and date.
+    const label = `${title}${category ? `, ${category}` : ''}, ${isCredit ? 'credit' : 'debit'} of ${sign}${formatNaira(Math.abs(amountKobo))}, ${date}`;
     return (
       <button
         type="button"
         onClick={onClick}
-        aria-label={`${title}, ${isCredit ? 'credit' : 'debit'}, ${date}`}
+        aria-label={label}
         className="flex min-h-[60px] w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-brand-soft"
       >
         {content}

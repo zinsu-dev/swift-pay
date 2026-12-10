@@ -48,3 +48,36 @@ export function maxSendable(balanceKobo: number): number {
   }
   return best;
 }
+
+/* ------------------------------------------------------------------ */
+/* Funding (Paystack) placeholders — integer kobo only, no floats.     */
+/* ------------------------------------------------------------------ */
+
+/** Minimum funding amount: ₦1,000. */
+export const MIN_FUND_KOBO = 100_000;
+
+/** Maximum funding amount per attempt: ₦5,000,000. */
+export const MAX_FUND_KOBO = 500_000_000;
+
+/** Quick-amount chips, in kobo: ₦1,000 / ₦5,000 / ₦10,000 / ₦20,000. */
+export const QUICK_FUND_AMOUNTS_KOBO: readonly number[] = [100_000, 500_000, 1_000_000, 2_000_000];
+
+/** Funding fee rate in basis points (150 = 1.5%), capped below. */
+const FUND_FEE_BASIS_POINTS = 150;
+
+/** Funding fee cap: ₦2,000. */
+const FUND_FEE_CAP_KOBO = 200_000;
+
+/**
+ * Placeholder funding fee: 1.5% of the amount, capped at ₦2,000.
+ * Integer math only — multiply first, then floor-divide.
+ */
+export function previewFundingFee(amountKobo: number): number {
+  if (!Number.isInteger(amountKobo) || amountKobo <= 0) return 0;
+  return Math.min(Math.floor((amountKobo * FUND_FEE_BASIS_POINTS) / 10_000), FUND_FEE_CAP_KOBO);
+}
+
+/** Total to be charged = amount + fee, integer addition only. */
+export function getFundingTotal(amountKobo: number, feeKobo?: number): number {
+  return amountKobo + (feeKobo ?? previewFundingFee(amountKobo));
+}

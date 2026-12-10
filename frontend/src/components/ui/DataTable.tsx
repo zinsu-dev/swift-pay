@@ -187,7 +187,15 @@ export function DataTable<T>({
       {/* Mobile card layout */}
       <div className="space-y-2 md:hidden">
         {visibleRows.map((row) => (
-          <div key={getRowId(row)} className="rounded-xl border border-border bg-surface p-4">
+          <div
+            key={getRowId(row)}
+            onClick={onRowClick ? () => onRowClick(row) : undefined}
+            onKeyDown={onRowClick ? (event) => handleRowKeyDown(row, event) : undefined}
+            tabIndex={onRowClick ? 0 : undefined}
+            role={onRowClick ? 'button' : undefined}
+            aria-label={onRowClick ? `View details for ${getRowId(row)}` : undefined}
+            className={cn('rounded-xl border border-border bg-surface p-4', onRowClick && 'cursor-pointer focus-visible:border-brand')}
+          >
             {columns
               .filter((c) => !c.hideOnMobile)
               .map((column) => (

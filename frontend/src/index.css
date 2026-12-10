@@ -15,7 +15,8 @@
 
   --text: #101613;
   --text-secondary: #42514a;
-  --text-muted: #7d8b83;
+  /* #5c6b64 keeps small muted text at WCAG AA (5.61:1 on white surfaces). */
+  --text-muted: #5c6b64;
 
   --brand: #0b7a4b;
   --brand-hover: #095c39;

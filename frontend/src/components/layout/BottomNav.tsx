@@ -5,6 +5,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useAuth } from '@/features/auth/useAuth';
 import { useLogout } from '@/features/auth/useLogout';
 import { Avatar, Drawer } from '@/components/ui';
+import { prefetchRoute } from '@/app/prefetch';
 import { bottomNavItems, visibleNavItems } from './nav';
 import { cn } from '@/lib/cn';
 
@@ -31,6 +32,8 @@ export function BottomNav(): React.JSX.Element {
               key={item.id}
               to={item.path}
               aria-label={item.label}
+              onMouseEnter={() => prefetchRoute(item.path)}
+              onFocus={() => prefetchRoute(item.path)}
               className={({ isActive }) =>
                 cn(
                   'flex min-h-[60px] flex-col items-center justify-center gap-1 text-xs font-semibold',
@@ -70,6 +73,8 @@ export function BottomNav(): React.JSX.Element {
               key={item.id}
               to={item.path}
               onClick={() => setMoreOpen(false)}
+              onMouseEnter={() => prefetchRoute(item.path)}
+              onFocus={() => prefetchRoute(item.path)}
               className="flex min-h-[44px] items-center gap-3 rounded-md px-3 text-sm font-semibold text-text-secondary hover:bg-brand-soft/60 hover:text-text"
             >
               <item.icon aria-hidden size={20} />

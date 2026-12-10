@@ -58,7 +58,7 @@ export function SuccessReceipt({ result, onSendAnother }: SuccessReceiptProps): 
         <div className="flex items-center justify-between gap-4 py-1">
           <dt className="text-text-muted">Reference</dt>
           <dd className="flex items-center gap-1 font-semibold text-text">
-            <span className="break-all">{result.reference}</span>
+            <span className="break-all" data-testid="transfer-reference">{result.reference}</span>
             <button
               type="button"
               onClick={() => void copyReference()}

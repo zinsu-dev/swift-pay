@@ -46,7 +46,9 @@ export function BalanceCard({
 
       <div className="relative flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-medium opacity-80">Total balance</p>
+          {/* Full-opacity text: hierarchy comes from size/weight so the
+              label still meets WCAG AA on the brand background. */}
+          <p className="text-sm font-medium">Total balance</p>
           {loading ? (
             <div aria-label="Loading balance" className="mt-2 h-9 w-40 animate-pulse rounded-md bg-brand-foreground/20" />
           ) : (
@@ -54,7 +56,7 @@ export function BalanceCard({
               {visible ? formatNaira(kobo) : '₦ ••••••'}
             </p>
           )}
-          <p className="mt-1 text-sm opacity-80">
+          <p className="mt-1 text-sm">
             {accountName} • {visible ? accountNumber : '••••••••••'}
           </p>
         </div>

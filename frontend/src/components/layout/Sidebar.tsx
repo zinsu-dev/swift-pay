@@ -4,6 +4,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useAuth } from '@/features/auth/useAuth';
 import { useLogout } from '@/features/auth/useLogout';
 import { Avatar } from '@/components/ui';
+import { prefetchRoute } from '@/app/prefetch';
 import { visibleNavItems } from './nav';
 import { cn } from '@/lib/cn';
 
@@ -31,6 +32,8 @@ export function Sidebar(): React.JSX.Element {
           <NavLink
             key={item.id}
             to={item.path}
+            onMouseEnter={() => prefetchRoute(item.path)}
+            onFocus={() => prefetchRoute(item.path)}
             className={({ isActive }) =>
               cn(
                 'flex min-h-[44px] items-center gap-3 rounded-md px-3 text-sm font-semibold transition-colors',

@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { getTransferTotal, maxSendable, MIN_TRANSFER_KOBO, previewTransferFee, SINGLE_TXN_LIMIT_KOBO } from './fees';
+import {
+  getFundingTotal,
+  getTransferTotal,
+  maxSendable,
+  MAX_FUND_KOBO,
+  MIN_FUND_KOBO,
+  MIN_TRANSFER_KOBO,
+  previewFundingFee,
+  previewTransferFee,
+  QUICK_FUND_AMOUNTS_KOBO,
+  SINGLE_TXN_LIMIT_KOBO,
+} from './fees';
 
 describe('previewTransferFee', () => {
   it('applies the tiered schedule with integer math', () => {
@@ -40,5 +51,37 @@ describe('maxSendable', () => {
     expect(maxSendable(0)).toBe(0);
     expect(maxSendable(MIN_TRANSFER_KOBO)).toBe(0);
     expect(maxSendable(-100)).toBe(0);
+  });
+});
+
+describe('previewFundingFee', () => {
+  it('charges 1.5% using integer math only', () => {
+    expect(previewFundingFee(100_000)).toBe(1_500);
+    expect(previewFundingFee(1_000_000)).toBe(15_000);
+    expect(previewFundingFee(2_000_000)).toBe(30_000);
+    expect(Number.isInteger(previewFundingFee(333_333))).toBe(true);
+  });
+
+  it('caps the fee at ₦2,000', () => {
+    expect(previewFundingFee(20_000_000)).toBe(200_000);
+    expect(previewFundingFee(MAX_FUND_KOBO)).toBe(200_000);
+  });
+
+  it('returns 0 for non-positive or non-integer input', () => {
+    expect(previewFundingFee(0)).toBe(0);
+    expect(previewFundingFee(-100)).toBe(0);
+    expect(previewFundingFee(10.5)).toBe(0);
+  });
+});
+
+describe('funding config', () => {
+  it('keeps quick chips within min/max', () => {
+    for (const amount of QUICK_FUND_AMOUNTS_KOBO) {
+      expect(amount).toBeGreaterThanOrEqual(MIN_FUND_KOBO);
+      expect(amount).toBeLessThanOrEqual(MAX_FUND_KOBO);
+    }
+    expect(getFundingTotal(QUICK_FUND_AMOUNTS_KOBO[0] as number)).toBe(
+      (QUICK_FUND_AMOUNTS_KOBO[0] as number) + previewFundingFee(QUICK_FUND_AMOUNTS_KOBO[0] as number),
+    );
   });
 });

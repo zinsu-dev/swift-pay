@@ -4,10 +4,13 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { TransactionsEmptyState } from './TransactionsEmptyState';
 
 describe('TransactionsEmptyState', () => {
-  it('shows the new-wallet message when nothing is filtered', () => {
-    render(<TransactionsEmptyState filtered={false} />);
+  it('shows the new-wallet message with a working Fund wallet action', () => {
+    const onFundWallet = vi.fn();
+    render(<TransactionsEmptyState filtered={false} onFundWallet={onFundWallet} />);
     expect(screen.getByText('No transactions yet')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /clear filters/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /fund wallet/i }));
+    expect(onFundWallet).toHaveBeenCalledTimes(1);
   });
 
   it('shows the no-matches message with a working Clear filters button', () => {

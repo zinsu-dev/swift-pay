@@ -30,6 +30,16 @@ const MOCK_WALLET: Wallet = { id: 'w-demo', currency: 'NGN', balance: 24575000 }
 /** Shared with the transfers mock so client previews and server checks agree. */
 export const MOCK_BALANCE_KOBO: number = MOCK_WALLET.balance;
 
+/**
+ * Mutable balance ledger (dev only). Transfers subtract, successful
+ * fundings add — so E2E flows observe balance changes without reloads.
+ * Resets on page reload like the rest of the mock state.
+ */
+let balanceDeltaKobo = 0;
+export function applyWalletDelta(kobo: number): void {
+  balanceDeltaKobo += kobo;
+}
+
 const MOCK_TRANSACTIONS: Transaction[] = [
   {
     id: 't1',
@@ -134,9 +144,21 @@ export const walletHandlers = [
 
   // Registered last so the more specific wallet routes match first.
   http.get('*/wallet', () => {
+    if (typeof window !== 'undefined') {
+      try {
+        // One-shot hook for the token-refresh E2E: the next wallet fetch
+        // 401s once (as if the access token expired), then behaves normally.
+        if (window.localStorage.getItem('swiftpay-mock-auth') === 'expire-once') {
+          window.localStorage.removeItem('swiftpay-mock-auth');
+          return HttpResponse.json({ code: 'SESSION_EXPIRED', message: 'Session expired. Please sign in again.' }, { status: 401 });
+        }
+      } catch {
+        // Storage unavailable — serve normally.
+      }
+    }
     const mode = currentScenario();
     if (mode === 'error') return fail();
     if (mode === 'empty') return HttpResponse.json({ id: 'w-new', currency: 'NGN', balance: 0 } satisfies Wallet);
-    return HttpResponse.json(MOCK_WALLET);
+    return HttpResponse.json({ ...MOCK_WALLET, balance: MOCK_WALLET.balance + balanceDeltaKobo });
   }),
 ];

@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useEffect, useRef } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -53,6 +54,7 @@ function ResendForm(): React.JSX.Element {
  * inbox flow and offers a resend form.
  */
 export function VerifyEmailPage(): React.JSX.Element {
+  useDocumentTitle('Verify email');
   const [params] = useSearchParams();
   const token = params.get('token');
   const { success } = useToast();

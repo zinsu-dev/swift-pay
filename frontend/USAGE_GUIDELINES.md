@@ -16,6 +16,10 @@
 - ✅ DO keep targets ≥44px, visible `:focus-visible` rings, `aria-label` on icon-only buttons.
 - ❌ DON'T disable zoom, remove outlines, or use placeholder as label.
 - ✅ DO announce toasts via `aria-live`, errors via `role="alert"`.
+- ✅ DO keep every `aria-label` a superset of the visible text (WCAG 2.5.3) — if a button shows an amount, name, or date, the label must contain it.
+- ❌ DON'T put `opacity-*` on light text over brand fills; hierarchy comes from size/weight, and `--text-muted` is already the lightest AA-safe small text.
+- ✅ DO reach for radiogroup/radio semantics for single-select option sets (spending range, filters). Only use real tabs when panels exist.
+- ✅ DO put inline links on tinted/semantic backgrounds in high-contrast `text-text` with a `decoration-brand` underline.
 
 ## Layout
 - ✅ DO use the 4px spacing scale, `app-shell` gutters, bottom-nav padding (`pb-24 md:pb-10`).

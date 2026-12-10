@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useEffect, useMemo, useState } from 'react';
 import { Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { SlidersHorizontal } from 'lucide-react';
@@ -81,6 +82,7 @@ const COLUMNS: Array<DataColumn<Transaction>> = [
 
 /** Transactions list: URL-driven filters, server pagination, drawer detail. */
 export function TransactionsPage(): React.JSX.Element {
+  useDocumentTitle('Transactions');
   const { filters, update, setPage, clearAll, isActive, activeCount } = useTransactionFilters();
   const location = useLocation();
   const navigate = useNavigate();
@@ -175,7 +177,7 @@ export function TransactionsPage(): React.JSX.Element {
       )}
 
       {txns.data && items.length === 0 && (
-        <TransactionsEmptyState filtered={isActive} onClearFilters={clearAll} />
+        <TransactionsEmptyState filtered={isActive} onClearFilters={clearAll} onFundWallet={() => navigate('/fund')} />
       )}
 
       {txns.data && items.length > 0 && (

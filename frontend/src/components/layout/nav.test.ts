@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOTTOM_NAV_IDS, bottomNavItems, NAV_ITEMS, visibleNavItems } from './nav';
+import { ADMIN_NAV_ITEMS, BOTTOM_NAV_IDS, bottomNavItems, NAV_ITEMS, visibleNavItems } from './nav';
 
 describe('nav config', () => {
   it('hides the admin link for normal users and shows it for admins', () => {
@@ -31,6 +31,19 @@ describe('nav config', () => {
       expect(item.label.length).toBeGreaterThan(0);
       expect(item.path.startsWith('/')).toBe(true);
       expect(item.icon).toBeDefined();
+    }
+  });
+
+  it('exposes admin section entries for admins only', () => {
+    expect(ADMIN_NAV_ITEMS.map((item) => item.path)).toEqual(['/admin', '/admin/users', '/admin/transactions']);
+    for (const item of ADMIN_NAV_ITEMS) {
+      expect(item.label.length).toBeGreaterThan(0);
+      expect(item.path.startsWith('/admin')).toBe(true);
+    }
+    // No admin section entry may leak into the shared bottom nav.
+    const sharedIds = new Set([...BOTTOM_NAV_IDS]);
+    for (const item of ADMIN_NAV_ITEMS) {
+      expect(sharedIds.has(item.id as never)).toBe(false);
     }
   });
 });

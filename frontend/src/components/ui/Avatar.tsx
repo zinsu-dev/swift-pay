@@ -15,6 +15,13 @@ const SIZE_CLASSES: Record<AvatarSize, string> = {
   lg: 'size-14 text-base',
 };
 
+/** Intrinsic pixel dimensions per size so images never shift layout. */
+const SIZE_PX: Record<AvatarSize, number> = {
+  sm: 36,
+  md: 44,
+  lg: 56,
+};
+
 /**
  * Avatar — photo with initials fallback. Always named for screen readers.
  * @example <Avatar name="Adaeze Okafor" /> <Avatar name="Tunde Bakare" src="/tunde.jpg" />
@@ -29,7 +36,8 @@ export function Avatar({ name, src, size = 'md', className }: AvatarProps): Reac
     .toUpperCase();
 
   if (src) {
-    return <img src={src} alt={name} className={cn('rounded-full object-cover', SIZE_CLASSES[size], className)} />;
+    const px = SIZE_PX[size];
+    return <img src={src} alt={name} width={px} height={px} loading="lazy" className={cn('aspect-square rounded-full object-cover', SIZE_CLASSES[size], className)} />;
   }
   return (
     <span

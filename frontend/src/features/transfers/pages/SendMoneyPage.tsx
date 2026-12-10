@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -39,6 +40,7 @@ const PREFILL_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
  * persisted. Warns before leaving mid-flow once an amount is entered.
  */
 export function SendMoneyPage(): React.JSX.Element {
+  useDocumentTitle('Send money');
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { success } = useToast();

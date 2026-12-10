@@ -3,3 +3,8 @@ dist
 dist-ssr
 *.local
 .DS_Store
+/.env*
+test-results
+playwright-report
+
+

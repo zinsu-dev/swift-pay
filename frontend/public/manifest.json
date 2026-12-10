@@ -1,0 +1,19 @@
+{
+  "name": "SwiftPay — secure mobile-first wallet",
+  "short_name": "SwiftPay",
+  "description": "Send money, save, and track spending. Built for Nigerians.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1210",
+  "theme_color": "#144734",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -2,6 +2,19 @@
 export type Theme = 'light' | 'dark';
 
 export type { ApiError, Paginated } from './api';
+export type { FundInitRequest, FundInitResponse } from './funding';
+export type {
+  AdminStats,
+  AdminTransaction,
+  AdminTransactionQuery,
+  AdminTransactionStatusFilter,
+  AdminTransactionTypeFilter,
+  AdminUser,
+  AdminUserDetail,
+  AdminUserQuery,
+  AdminUserStatus,
+  AdminUserStatusFilter,
+} from './admin';
 export type {
   AuthResponse,
   AuthStatus,

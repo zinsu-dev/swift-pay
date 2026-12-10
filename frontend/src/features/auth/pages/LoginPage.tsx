@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -8,6 +9,7 @@ import { loginSchema, type LoginFormValues } from '../validation';
 
 /** Login — generic errors only (never reveal whether email or password was wrong). */
 export function LoginPage(): React.JSX.Element {
+  useDocumentTitle('Log in');
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { success } = useToast();

@@ -31,6 +31,19 @@ export function visibleNavItems(role: Role | null | undefined): NavItem[] {
   return NAV_ITEMS.filter((item) => !item.adminOnly || role === 'admin');
 }
 
+/** Admin section entries, rendered from the same nav config. Admins only. */
+export interface AdminNavItem {
+  id: string;
+  label: string;
+  path: string;
+}
+
+export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
+  { id: 'admin-overview', label: 'Overview', path: '/admin' },
+  { id: 'admin-users', label: 'Users', path: '/admin/users' },
+  { id: 'admin-transactions', label: 'Transactions', path: '/admin/transactions' },
+];
+
 /** Bottom-nav subset of the visible items (always ≤ 3 + More action). */
 export function bottomNavItems(role: Role | null | undefined): NavItem[] {
   const visible = visibleNavItems(role);

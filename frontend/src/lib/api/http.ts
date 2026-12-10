@@ -105,21 +105,53 @@ function isApiError(value: unknown): value is ApiError {
   return typeof candidate.code === 'string' && typeof candidate.message === 'string';
 }
 
+function parseRetryAfterMs(headers: unknown): number | undefined {
+  if (typeof headers !== 'object' || headers === null) return undefined;
+  const raw =
+    typeof (headers as { get?: unknown }).get === 'function'
+      ? (headers as { get: (name: string) => unknown }).get('retry-after')
+      : (headers as Record<string, unknown>)['retry-after'];
+  const seconds = typeof raw === 'string' ? Number(raw) : typeof raw === 'number' ? raw : NaN;
+  if (!Number.isFinite(seconds) || seconds < 0) return undefined;
+  return Math.round(seconds * 1000);
+}
+
+/** Fallback message when the server sent no usable message. */
+function fallbackMessageForStatus(status: number | undefined, offline: boolean): string {
+  if (offline || status === undefined) return 'You appear to be offline. Check your connection and try again.';
+  if (status === 403) return 'You do not have permission to do that.';
+  if (status === 429) return 'Too many requests. Please wait a moment and try again.';
+  if (status >= 500) return 'Something went wrong on our end. Please try again later.';
+  return 'Something went wrong. Please try again.';
+}
+
 /** Normalize any thrown value into an ApiError. */
 export function toApiError(error: unknown): ApiError {
   if (axios.isAxiosError<ApiError>(error)) {
+    const status = error.response?.status;
+    const retryAfterMs = parseRetryAfterMs(error.response?.headers);
     const data = error.response?.data;
     if (data && typeof data.message === 'string') {
       return {
         code: typeof data.code === 'string' && data.code !== '' ? data.code : 'REQUEST_FAILED',
         message: data.message,
         ...(data.fieldErrors ? { fieldErrors: data.fieldErrors } : {}),
+        ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
       };
     }
-    if (error.code === 'ERR_NETWORK') {
-      return { code: 'NETWORK_ERROR', message: 'No internet connection. Check your network and try again.' };
+    const offline = error.code === 'ERR_NETWORK' || (typeof navigator !== 'undefined' && !navigator.onLine);
+    if (!error.response || error.code === 'ERR_NETWORK' || error.code === 'ECONNABORTED') {
+      return {
+        code: offline && typeof navigator !== 'undefined' && !navigator.onLine ? 'OFFLINE' : 'NETWORK_ERROR',
+        message: fallbackMessageForStatus(status, offline),
+        ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
+      };
     }
-    return { code: 'REQUEST_FAILED', message: 'Something went wrong. Please try again.' };
+    return {
+      code: 'REQUEST_FAILED',
+      message: fallbackMessageForStatus(status, false),
+      ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
+    };
   }
   if (isApiError(error)) {
     return {

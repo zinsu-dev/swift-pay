@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -8,6 +9,7 @@ import { registerSchema, type RegisterFormValues } from '../validation';
 
 /** Register — name, email, strong password + confirmation, server errors mapped per field. */
 export function RegisterPage(): React.JSX.Element {
+  useDocumentTitle('Create account');
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { success } = useToast();
